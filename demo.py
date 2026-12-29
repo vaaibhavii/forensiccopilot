@@ -40,7 +40,10 @@ def ask_ai(q):
         claims = ai.answer(DB, CASE, q)
     except ai.AIUnavailable as e:
         print(f"\n[AI not available: {e}. Showing keyword search instead.]"); question(q); return
-    if not claims: print("  The AI found no answer in the evidence.")
+    held = [eid for eid, _ in ai.withheld(DB, CASE)]
+    if held: print(f"  Held back from the AI by the guard, so read these yourself: {', '.join(held)}")
+    if not claims:
+        print("  The AI found no answer. It can miss things, so here is what keyword search finds:"); question(q)
     for c in claims:
         print(f'  {c["claim"]}\n      source: [{c["evidence_id"]}] "{c["quote"]}"\n      {c["status"]}: {c["reason"]}')
 
