@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Databases are created when the program runs
+out/*
+!out/.gitkeep
+# Private notes
+MEETING_NOTES.md
