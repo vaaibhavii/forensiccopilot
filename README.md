@@ -51,6 +51,6 @@ shows keyword matches whenever the AI finds nothing.
 | `src/claims.py` | Marks a quoted claim VERIFIED or FLAGGED |
 | `tests/` | Automated tests |
 | `data/` | Fake case, and the script that creates it |
-| `docs/` | Project documentation and evaluation output |
+| `docs/` | Implementation report, project documentation and evaluation output |
 
 An AI coding assistant was used to help build this project.
