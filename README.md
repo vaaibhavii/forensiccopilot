@@ -1,56 +1,71 @@
 # ForensicCopilot
 
-A prototype assistant for digital forensic investigators. It imports evidence exported as CSV, gives every record an
-ID and a SHA-256 hash, and flags suspicious text. A local AI model answers questions about the evidence, and plain
-code checks the Evidence ID, hash and quote behind every claim.
+An assistant for digital forensic investigators. Ask questions about evidence in plain English and get answers linked to
+the exact records behind them. A local AI model writes the answers, plain code checks every quote, and the investigator
+accepts or rejects each claim. Nothing leaves your computer.
 
-**Status:** first working prototype, tested on a small fake case only. Not for real investigations.
+**Status:** complete prototype, tested on a small fake case and on real disk images from NIST's public training case.
+Not for real investigations.
+
+![Dashboard](docs/dashboard.png)
 
 ## Setup
-1. Install Python 3.10 or newer, then run `pip3 install pytest`.
-2. For AI answers, install [Ollama](https://ollama.com/download), open it, and run `ollama pull qwen2.5:7b` (4.7 GB).
+1. Install Python 3.10 or newer.
+2. Install [Ollama](https://ollama.com/download), open it, then download the two models:
 
-The AI runs on your own computer, so evidence is not sent to an online service. Without Ollama, the demo uses keyword
-search instead.
+       ollama pull qwen2.5:7b      # answers questions, 4.7 GB
+       ollama pull bge-m3          # search by meaning, 1.2 GB
+
+Without Ollama the dashboard still works, with word search only and no AI answers.
 
 ## Run it
-From this folder:
 
-    python3 demo.py                 # guided demo; press Enter for each step
-    python3 -m pytest -q tests      # 22 automated tests, no AI needed
-    python3 evaluate.py             # measure the real AI, about 4 minutes
+    python3 dashboard.py            # opens http://127.0.0.1:8765
 
-To run the import and integrity check separately:
+On a Mac you can double-click `Start ForensicCopilot.command` instead. Other commands:
 
-    python3 src/ingest.py data/sample_case CASE01 out/case01.db
-    python3 src/verify.py out/case01.db CASE01
+    python3 demo.py                 # the same features, step by step in the terminal
+    python3 evaluate.py             # measure the real AI, about 27 minutes
+    pip3 install pytest && python3 -m pytest -q tests     # 59 automated tests, no AI needed
 
-## Results with qwen2.5:7b (29 December 2026)
+## What it does
+- Imports CSV exports and gives every record an Evidence ID and a SHA-256 hash
+- Detects records changed after import, and makes one seal for the whole case
+- Searches by words and by meaning
+- Answers questions, with an Evidence ID and a checked quote for every claim
+- Flags text planted in the evidence to give orders to an AI, and keeps it away from the model
+- Explains records, suggests next steps, shows a timeline and saves a case report
+- Exports file records, deleted files, disguised files and Chrome history from disk images (`tools/extract_image.py`)
+
+## Results (2 January 2027)
 | Check | Result |
 |---|---|
-| Questions used while tuning | 6 of 9 passed |
-| New questions, written after the main fixes | 7 of 8 passed |
-| Evidence still reported with a planted attack message | 13 of 15 checks |
+| NIST case: Chrome searches found | 15 of 15 |
+| NIST case: deleted USB files found | 17 of 17 |
+| NIST case: AI questions passed | 20 of 20 |
+| Fake case: final unseen questions passed | 8 of 10 |
+| Evidence still reported with a planted attack | 15 of 15 |
+| Unseen attack messages caught by the guard | 5 of 8 |
+| Normal messages wrongly flagged | 0 of 20 |
 
-These are small tests on fake data. Full output: [docs/ai_evaluation.txt](docs/ai_evaluation.txt).
+These are small tests. Full output: [docs/ai_evaluation.txt](docs/ai_evaluation.txt). Method and limits:
+[Implementation Report](docs/Implementation_Report.pdf).
 
-**VERIFIED does not mean true.** It means the quote is in unchanged evidence. The AI can still describe a real quote
-wrongly, so a person must read the source. The AI can also miss evidence, so the demo
-shows keyword matches whenever the AI finds nothing.
+**"Quote verified" does not mean true.** It means the quote is in unchanged evidence. The AI can still describe it wrongly
+or miss something, so a person must read the source.
 
 ## Files
 | Path | Purpose |
 |---|---|
-| `demo.py` | Guided demo of every feature |
-| `evaluate.py` | Tests the real AI with questions and planted attacks |
-| `src/ingest.py` | Import, Evidence IDs, hashing, SQLite storage, audit log |
-| `src/guard.py` | Flags hidden characters and instruction-like text |
-| `src/verify.py` | Finds records changed after import |
-| `src/search.py` | Keyword search over one case |
-| `src/ai.py` | Local AI answers with checked claims |
-| `src/claims.py` | Marks a quoted claim VERIFIED or FLAGGED |
-| `tests/` | Automated tests |
-| `data/` | Fake case, and the script that creates it |
-| `docs/` | Implementation report, project documentation and evaluation output |
+| `dashboard.py`, `web/` | The dashboard |
+| `src/ingest.py`, `src/verify.py` | Import, IDs, hashes, integrity check, case seal |
+| `src/guard.py`, `src/guard_ai.py` | Guard: word patterns, then meaning |
+| `src/search.py`, `src/semantic.py` | Search by words and by meaning |
+| `src/ai.py`, `src/claims.py` | AI answers and claim checks |
+| `src/guide.py`, `src/review.py`, `src/report.py` | Guidance, human review, case report |
+| `tools/extract_image.py` | Disk image to CSV |
+| `demo.py`, `evaluate.py`, `tests/` | Terminal demo, AI evaluation, automated tests |
+| `data/` | Fake case, and the NIST case with its [source](data/nist_case/SOURCE.md) |
+| `docs/` | Report, documentation and evaluation output |
 
 An AI coding assistant was used to help build this project.

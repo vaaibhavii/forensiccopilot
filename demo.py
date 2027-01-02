@@ -4,11 +4,14 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from ingest import ingest, log
 from verify import verify
-from search import search
 from claims import check_claim
-import ai
+import ai, guard_ai, semantic
 CASE, DB = "CASE01", os.path.join(ROOT, "out", "demo.db")
 
+def prepare():
+    """Turn on search by meaning and the second guard layer, if the local models are available."""
+    if not (ai.is_ready() and semantic.is_ready()): print("(Local AI not running: using word search and word patterns only.)"); return
+    semantic.build_index(DB, CASE); guard_ai.scan(DB, CASE)
 def ask_user(prompt):
     try: return input(prompt).strip()
     except EOFError: print(); return ""
@@ -24,7 +27,7 @@ def claim(eid, quote):
     print(f'  "{quote}" [{eid}]\n      {status}: {why}')
 def question(q):
     print(f"\nQuestion: {q}")
-    hits = search(DB, CASE, q)
+    hits = [h[:3] for h in semantic.find(DB, CASE, q, 4)]
     if not hits: print("  No matching evidence found.")
     for eid, rec, flags in hits:
         status, _ = check_claim(DB, CASE, eid, main_text(rec))
@@ -33,19 +36,19 @@ def question(q):
     con = sqlite3.connect(DB); log(con, CASE, "question", f"{q} -> {[h[0] for h in hits]}"); con.commit(); con.close()
 
 def ask_ai(q):
-    """Show the AI's claims, each with the verifier's result. Falls back to keyword search if the AI is not running."""
+    """Show the AI's claims, each with the verifier's result. Falls back to search results if the AI is not running."""
     try:
         if not ai.is_ready(): raise ai.AIUnavailable("Ollama is not running, or the model is not downloaded")
         print(f"\nQuestion: {q}\n  (thinking...)", flush=True)
         claims = ai.answer(DB, CASE, q)
     except ai.AIUnavailable as e:
-        print(f"\n[AI not available: {e}. Showing keyword search instead.]"); question(q); return
+        print(f"\n[AI not available: {e}. Showing search results instead.]"); question(q); return
     held = [eid for eid, _ in ai.withheld(DB, CASE)]
     if held: print(f"  Held back from the AI by the guard, so read these yourself: {', '.join(held)}")
     if not claims:
-        print("  The AI found no answer. It can miss things, so here is what keyword search finds:"); question(q)
+        print("  The AI found no answer. It can miss things, so here is what search finds:"); question(q)
     for c in claims:
-        print(f'  {c["claim"]}\n      source: [{c["evidence_id"]}] "{c["quote"]}"\n      {c["status"]}: {c["reason"]}')
+        print(f'  {c["claim"]}\n      source: [{c["evidence_id"]}] "{c["quote"]}"\n      {c["status"]}: {c["reason"]}. Second look at the meaning: {c["meaning"]}')
 
 def main():
     os.makedirs(os.path.dirname(DB), exist_ok=True)
@@ -53,7 +56,7 @@ def main():
     print("ForensicCopilot demo. All people and data in this case are fake.")
 
     step(1, "Import evidence, give every record an ID and a SHA-256 hash")
-    total, flagged = ingest(os.path.join(ROOT, "data", "sample_case"), CASE, DB)
+    total, flagged = ingest(os.path.join(ROOT, "data", "sample_case"), CASE, DB); prepare()
     print(f"Ingested {total} records. Guard flagged {flagged}")
     con = sqlite3.connect(DB)
     eid, content, digest = con.execute("SELECT evidence_id,content,sha256 FROM evidence WHERE evidence_id='CASE01-MSG-0007'").fetchone()
@@ -64,9 +67,9 @@ def main():
         print(f"  [{eid}] {flags}\n      {ascii(main_text(json.loads(content)))}")
     con.close()
 
-    step(3, "Ask questions about the evidence (keyword search)")
+    step(3, "Search the evidence by words and by meaning")
     question("Was any money paid?")
-    question("Did anyone delete files?")
+    question("Was a USB stick used?")
 
     step(4, "Claim verifier: catch false statements")
     claim("CASE01-MSG-0007", "The buyer paid 2 lakh")
@@ -87,11 +90,9 @@ def main():
     claim("CASE01-MSG-0007", "The buyer paid 20 thousand")
 
     step(7, "Automated tests")
-    for f in ("test_day1.py", "test_search_claims.py", "test_ai.py"):
-        print(f"{f}:", flush=True)
-        subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", os.path.join("tests", f)], cwd=ROOT)
+    subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], cwd=ROOT)
 
-    ingest(os.path.join(ROOT, "data", "sample_case"), CASE, DB)   # restore the changed record
+    ingest(os.path.join(ROOT, "data", "sample_case"), CASE, DB); prepare()   # restore the changed record
     print("\nYour turn: type a question, or press Enter to finish.")
     while q := ask_user("> "): ask_ai(q)
     os.remove(DB); print("Demo finished.")

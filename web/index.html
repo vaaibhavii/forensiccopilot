@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForensicCopilot</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#17212b;--soft:#566472;--line:#d5dce3;--accent:#0b5c7a;--accent-ink:#fff;--tint:#e3eff4;--good:#17693f;--goodbg:#e2f2e8;--bad:#a3261b;--badbg:#fbe7e4;--warn:#7a4d00;--warnbg:#fdf0d3;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--panel:#18212a;--ink:#e6ecf1;--soft:#9dacb9;--line:#2c3945;--accent:#6fc0de;--accent-ink:#08222d;--tint:#1d333e;--good:#7fd3a3;--goodbg:#173526;--bad:#ff9d92;--badbg:#42201d;--warn:#f0c470;--warnbg:#3b2e14}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 13px}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.55;cursor:default}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 11px;min-width:0}
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+header b{font-size:17px}header .gap{flex:1}
+#state{font-size:13px;color:var(--soft)}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:11px 12px;color:var(--soft);white-space:nowrap}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--accent);font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:15px;margin:0 0 8px}p{margin:0 0 12px}.soft{color:var(--soft)}.small{font-size:13px}
+section.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.top{justify-content:space-between;margin-bottom:14px}
+.ask{display:flex;gap:10px}.ask input{flex:1;padding:11px 14px;font-size:16px}
+.nums{display:flex;gap:36px;flex-wrap:wrap}.nums strong{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;white-space:nowrap}
+.good{color:var(--good);background:var(--goodbg)}.bad{color:var(--bad);background:var(--badbg)}.warn{color:var(--warn);background:var(--warnbg)}.plain{color:var(--soft);background:var(--bg)}
+.id{font:12px var(--mono);padding:2px 7px;background:var(--tint);color:var(--accent);border-color:transparent;border-radius:4px;white-space:nowrap}
+.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0;padding-top:0}
+.item .text{overflow-wrap:anywhere;margin:4px 0 0}.item .row{gap:8px}
+blockquote{margin:6px 0;padding-left:12px;border-left:3px solid var(--line);color:var(--soft);overflow-wrap:anywhere}
+.hash{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+.hid{background:var(--badbg);color:var(--bad);font:11px var(--mono);padding:0 3px;border-radius:3px}
+.note{padding:10px 14px;border-radius:6px;margin:0 0 12px}ul{margin:4px 0 12px;padding-left:20px}li{margin:3px 0}
+.pick{padding:3px 11px;font-size:13px}.pick.accepted[aria-pressed=true]{background:var(--goodbg);color:var(--good);border-color:var(--good)}.pick.rejected[aria-pressed=true]{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;overflow-x:auto;padding-top:6px}
+.bars button{flex:1 0 12px;max-width:60px;border:0;border-radius:3px 3px 0 0;padding:0;background:var(--accent);opacity:.55}.bars button:hover,.bars button[aria-pressed=true]{opacity:1}
+aside{position:fixed;inset:0 0 0 auto;width:min(480px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 32px #0003;padding:20px 22px;overflow-y:auto;z-index:5}
+dl{margin:0 0 16px}dt{font-size:12px;color:var(--soft)}dd{margin:0 0 8px;overflow-wrap:anywhere;white-space:pre-wrap}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:22px;width:min(460px,92vw)}dialog::backdrop{background:#0007}
+dialog label{display:block;margin-bottom:14px}dialog input{width:100%;margin-top:4px}
+@media(max-width:640px){main{padding:16px}header,nav{padding-left:16px;padding-right:16px}.ask{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><b>ForensicCopilot</b><label class="row small">Case <select id="case"></select></label><button id="new">New case</button><span class="gap"></span><span id="state" role="status"></span></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+<aside id="record" hidden aria-label="Record details"></aside>
+<dialog id="import"><form method="dialog"><h2>New case</h2><p class="soft small">Choose CSV files exported from Autopsy or a similar tool. They are copied in, and the originals are not changed.</p>
+<label>Case name<input type="text" id="iname" placeholder="CASE02" maxlength="40"></label><label>CSV files<input type="file" id="ifiles" accept=".csv" multiple></label>
+<p id="imsg" class="small" role="alert"></p><div class="row"><button class="main" id="igo" value="go">Import</button><button value="cancel">Cancel</button></div></form></dialog>
+<script>
+const TOKEN="__TOKEN__", $=s=>document.querySelector(s);
+const TABS={overview:"Overview",ask:"Ask",evidence:"Evidence",timeline:"Timeline",safety:"Integrity and guard",log:"Activity log"};
+const TOPICS=["What information or files were copied, and where to?","How was information sent out?","Did anyone try to delete or hide evidence?","Was any money mentioned?","Who was in contact with whom?"];
+const FLAGS={possible_prompt_injection:"Order to an AI",reworded_ai_instruction:"Order to an AI (found by meaning)",hidden_characters:"Hidden characters"};
+let cur="", tab="overview", status={}, asked={}, busy=false, source="", page=0, day="", query="", turn=0;
+// All evidence is added as text, never as HTML, so nothing inside a record can run in this page.
+function el(tag,props={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==="class")n.className=v;else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else if(v===true)n.setAttribute(k,"");else if(v!==false&&v!=null)n.setAttribute(k,v)}n.append(...kids.flat().filter(k=>k!=null&&k!==false));return n}
+const HID=/[\u200b-\u200f\u2060\ufeff\u202a-\u202e\u2066-\u2069\u00ad]|[\u{e0000}-\u{e007f}]/gu;
+function safe(t){t=String(t);const out=[];let at=0;for(const m of t.matchAll(HID)){out.push(t.slice(at,m.index),el("span",{class:"hid",title:"Hidden character"},"U+"+m[0].codePointAt(0).toString(16).toUpperCase().padStart(4,"0")));at=m.index+m[0].length}out.push(t.slice(at));return out}
+async function api(path,body){const r=await fetch("/api/"+path,body?{method:"POST",headers:{"X-Token":TOKEN},body:JSON.stringify(body)}:{headers:{"X-Token":TOKEN}}).catch(()=>{throw Error("The dashboard is not running. Start it again in Terminal.")});const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+const q=o=>"?"+new URLSearchParams(o);
+const id=i=>el("button",{class:"id",title:"Open this record",onclick:()=>openRecord(i)},i);
+const flag=f=>el("span",{class:"tag warn"},FLAGS[f]||f);
+const plural=(n,w)=>`${n.toLocaleString()} ${w}${n===1?"":"s"}`;
+function item(b){return el("div",{class:"item"},el("div",{class:"row"},id(b.id),el("span",{class:"small soft"},b.when),el("span",{class:"small soft"},...safe(b.who)),...b.flags.map(flag),b.how&&el("span",{class:"tag plain"},"matched by "+b.how)),el("p",{class:"text"},...safe(b.text)))}
+function decide(a,c){const set=async d=>{const old=c.decision;c.decision=old===d?"":d;try{await api("review",{case:cur,question:a.question,claim:c,decision:c.decision});draw()}catch(e){c.decision=old;fail(e)}};
+ return el("div",{class:"row",style:"margin-top:8px"},el("span",{class:"small soft"},"Your decision"),...[["accepted","Accept"],["rejected","Reject"]].map(([d,t])=>el("button",{class:"pick "+d,"aria-pressed":String(c.decision===d),onclick:()=>set(d)},c.decision===d?d[0].toUpperCase()+d.slice(1):t)))}
+function claim(c,a){const ok=c.status==="VERIFIED";const t=[el("span",{class:"tag "+(ok?"good":"bad")},ok?"Quote verified":"Flagged")];
+ if(ok)t.push(el("span",{class:"tag "+({supported:"plain",doubtful:"warn"}[c.meaning]||"plain")},{supported:"Meaning looks right",doubtful:"Meaning doubtful, read the source"}[c.meaning]||"Meaning not checked"));
+ if(c.clue)t.unshift(el("span",{class:"tag warn"},"Possible clue"));
+ return el("div",{class:"item"},el("p",{},...safe(c.claim)),el("div",{class:"row"},...t,id(c.evidence_id)),el("blockquote",{},"“",...safe(c.quote),"”"),!ok&&el("p",{class:"small"},"Why flagged: "+c.reason+"."),c.meaning==="doubtful"&&c.record_shows&&el("p",{class:"small soft"},"Second look says: ",...safe(c.record_shows)),decide(a,c))}
+function answerBox(a){const b=el("section",{class:"box"},el("h3",{},a.question));
+ if(a.loading){b.append(el("p",{class:"soft"},"Reading the evidence. This usually takes 10 to 40 seconds, or about a minute if the answer is a list."));return b}
+ if(a.error)b.append(el("p",{class:"note warn"},"No AI answer: "+a.error+"."));else if(!a.claims.length)b.append(el("p",{},"The AI found no answer. It can miss things, so check the related records below."));
+ b.append(...a.claims.map(c=>claim(c,a)));
+ if(a.held.length)b.append(el("p",{class:"small"},"The guard kept these from the AI because they try to give it orders. Read them yourself: ",...a.held.flatMap(h=>[id(h.id)," "])));
+ if(a.related?.length)b.append(el("details",{open:!a.claims.length},el("summary",{},`Related records found by search (${a.related.length})`),...a.related.map(item)));return b}
+async function ask(text){text=text.trim();if(!text||busy)return;busy=true;const mine=cur,list=asked[mine]??=[];const a={question:text,loading:true};list.unshift(a);if(tab==="ask")draw();
+ try{Object.assign(a,await api("ask",{case:mine,question:text}))}catch(e){Object.assign(a,{error:e.message.replace(/\.$/,""),claims:[],held:[],related:[]})}a.loading=false;busy=false;if(cur===mine&&tab==="ask")draw()}
+async function summary(){for(const t of [...TOPICS].reverse())await ask(t)}
+async function saveReport(){const d=await api("report"+q({case:cur}));const a=el("a",{href:URL.createObjectURL(new Blob([d.html],{type:"text/html"})),download:`Case_Report_${cur}.html`});a.click()}
+const views={
+ async overview(){const d=await api("overview"+q({case:cur}));const total=d.intact+d.changed;return[
+  el("section",{class:"box"},el("div",{class:"row top"},el("h2",{},"Case "+cur),el("button",{onclick:()=>saveReport().catch(fail)},"Save case report")),
+   el("div",{class:"nums"},el("div",{},el("strong",{},total.toLocaleString()),"records"),el("div",{},el("strong",{},d.intact.toLocaleString()),"unchanged since import"),el("div",{},el("strong",{},d.changed.toLocaleString()),"changed"),el("div",{},el("strong",{},d.flagged.length+(d.flagged.length===200?"+":"")),"flagged by the guard"))),
+  d.changed>0&&el("p",{class:"note bad"},"Some records were changed after import: ",...d.changed_ids.flatMap(i=>[id(i)," "])),
+  el("section",{class:"box"},el("h3",{},"Suggested next steps"),el("p",{class:"soft small"},"Fixed rules written by hand, not AI. Each one shows the evidence that led to it."),
+   ...(d.next.length?d.next.map(n=>el("div",{class:"item"},el("div",{class:"row"},el("b",{},n.seen),...n.evidence.map(id),n.count>n.evidence.length&&el("span",{class:"small soft"},`and ${(n.count-n.evidence.length).toLocaleString()} more`)),el("ul",{},n.steps.map(s=>el("li",{},s))))):[el("p",{},"Nothing in this case matched the rules.")])),
+  el("section",{class:"box"},el("h3",{},"Evidence files"),...d.files.map(f=>el("div",{class:"item"},el("b",{},f.name)," ",el("span",{class:"soft"},plural(f.rows,"record")),el("div",{class:"hash soft"},"SHA-256 "+f.sha256))))]},
+ async ask(){await loadAnswers();const box=el("input",{type:"text",id:"qbox",maxlength:500,"aria-label":"Your question",placeholder:"Ask about the evidence, for example: Was any money paid?"});
+  return[el("section",{class:"box"},el("h2",{},"Ask about the evidence"),el("p",{class:"soft"},"The AI runs on this computer. Code then checks that every quote is real, but only you can judge what it means."),
+   el("form",{class:"ask",onsubmit:e=>{e.preventDefault();ask(box.value)}},box,el("button",{class:"main",disabled:busy},busy?"Working":"Ask")),
+   el("div",{class:"row",style:"margin-top:12px"},el("button",{disabled:busy,onclick:summary},"Summarise this case"),el("span",{class:"small soft"},"Asks five standard questions. Takes two to four minutes."))),
+   ...(asked[cur]||[]).map(answerBox)]},
+ async evidence(){const d=await api("evidence"+q({case:cur,q:query,source,page})),o=await api("overview"+q({case:cur}));const box=el("input",{type:"text",value:query,"aria-label":"Search evidence",placeholder:"Search by words or meaning"});
+  return[el("section",{class:"box"},el("form",{class:"ask",onsubmit:e=>{e.preventDefault();query=box.value.trim();page=0;draw()}},box,el("button",{class:"main"},"Search"),query&&el("button",{type:"button",onclick:()=>{query="";draw()}},"Clear")),
+   !query&&el("div",{class:"row",style:"margin-top:12px"},el("label",{class:"small"},"File ",el("select",{onchange:e=>{source=e.target.value;page=0;draw()}},el("option",{value:""},"All files"),...o.files.map(f=>el("option",{value:f.name,selected:f.name===source},f.name)))))),
+   el("section",{class:"box"},el("p",{class:"small soft"},query?(d.total?`Best ${plural(d.total,"match").replace("matchs","matches")}, closest first`:"Nothing matched. Try other words."):plural(d.total,"record")),...d.items.map(item),
+    d.pages>1&&el("div",{class:"row"},el("button",{disabled:page===0,onclick:()=>{page--;draw()}},"Previous"),el("span",{class:"small"},`Page ${page+1} of ${d.pages}`),el("button",{disabled:page+1>=d.pages,onclick:()=>{page++;draw()}},"Next")))]},
+ async timeline(){const d=await api("timeline"+q({case:cur,day}));const shown=d.days.slice(-120),top=Math.max(1,...shown.map(x=>x.count));
+  return[el("section",{class:"box"},el("h2",{},"Timeline"),el("p",{class:"soft small"},(shown.length<d.days.length?`The latest 120 of ${d.days.length} days with records. `:"")+"Times are shown as exported, so time zones can differ between evidence files. Select a bar to see one day."),
+   el("div",{class:"bars"},shown.map(x=>el("button",{"aria-pressed":String(x.day===day),title:`${x.day}: ${plural(x.count,"record")}`,"aria-label":`${x.day}, ${plural(x.count,"record")}`,style:`height:${Math.max(5,100*x.count/top)}%`,onclick:()=>{day=day===x.day?"":x.day;draw()}}))),
+   shown.length>0&&el("div",{class:"row small soft",style:"justify-content:space-between"},el("span",{},shown[0].day),el("span",{},shown.at(-1).day))),
+   el("section",{class:"box"},el("div",{class:"row top"},el("h3",{},(day||"All days")+": "+plural(d.total,"record")+(d.total>d.items.length?`, first ${d.items.length} shown`:"")),day&&el("button",{onclick:()=>{day="";draw()}},"Show all days")),...d.items.map(item))]},
+ async safety(){const d=await api("overview"+q({case:cur}));const demo=cur===status.sample;
+  return[el("section",{class:"box"},el("h2",{},"Integrity"),el("p",{class:"soft"},"Each record got a SHA-256 fingerprint when it was imported. This check makes them again and compares."),
+   d.changed?el("p",{class:"note bad"},`${plural(d.changed,"record")} changed after import: `,...d.changed_ids.flatMap(i=>[id(i)," "])):el("p",{class:"note good"},`All ${plural(d.intact,"record")} unchanged.`),
+   el("p",{class:"small"},"Case seal"),el("p",{class:"hash"},d.seal),el("p",{class:"small soft"},"One fingerprint for the whole case. Write it in your case notes: if it ever comes out different, something was changed, even if the record hashes were changed too."),
+   el("div",{class:"row"},el("button",{class:"main",onclick:async()=>{try{await api("verify",{case:cur});draw()}catch(e){fail(e)}}},"Check again"),
+    demo&&!d.changed&&el("button",{onclick:async()=>{try{await api("tamper",{});draw()}catch(e){fail(e)}}},"Demo: secretly change a record"),demo&&d.changed>0&&el("button",{onclick:async()=>{try{await api("reset",{});await poll();draw()}catch(e){fail(e)}}},"Restore the demo case"))),
+   el("section",{class:"box"},el("h2",{},"Guard"),el("p",{class:"soft"},"Records that try to give orders to an AI, or contain hidden characters. Orders are never shown to the AI. The guard can miss attacks, and nothing is deleted."),...(d.flagged.length?d.flagged.map(item):[el("p",{},"Nothing flagged in this case.")]))]},
+ async log(){const d=await api("audit"+q({case:cur}));return[el("section",{class:"box"},el("h2",{},"Activity log"),el("p",{class:"soft small"},"The latest 200 actions. Times are in UTC."),...d.map(a=>el("div",{class:"item"},el("div",{class:"row"},el("span",{class:"tag plain"},a.action.replaceAll("_"," ")),el("span",{class:"small soft"},a.when.slice(0,19).replace("T"," "))),el("p",{class:"text small"},...safe(a.detail)))))]}
+};
+function fail(e){$("#view").prepend(el("p",{class:"note bad",role:"alert"},e.message))}
+async function draw(){const mine=++turn;$("#nav").replaceChildren(...Object.entries(TABS).map(([k,v])=>el("button",{"aria-current":k===tab?"page":false,onclick:()=>{tab=k;scrollTo(0,0);draw()}},v)));
+ try{const kept=$("#qbox")?.value,focused=document.activeElement?.id==="qbox";const parts=await views[tab]();if(mine!==turn)return;$("#view").replaceChildren(...parts.filter(Boolean));if(tab==="ask"&&$("#qbox")){if(!busy)$("#qbox").focus();if(focused&&kept&&busy)$("#qbox").value=""}}catch(e){if(mine===turn){$("#view").replaceChildren();fail(e)}}}
+async function openRecord(i){try{const r=await api("record"+q({id:i})),same=r.stored_hash===r.hash_now,p=$("#record"),x=r.explain;
+ p.replaceChildren(el("div",{class:"row top"},el("h2",{},x.title),el("button",{id:"close",onclick:()=>p.hidden=true},"Close")),el("p",{class:"hash"},r.id),el("div",{class:"row",style:"margin-bottom:14px"},el("span",{class:"tag "+(same?"good":"bad")},same?"Unchanged since import":"Changed after import"),...r.flags.map(flag)),
+  el("dl",{},Object.entries(r.fields).flatMap(([k,v])=>[el("dt",{},...safe(k)),el("dd",{},...safe(v||"(empty)"))])),
+  el("h3",{},"What this tells you"),el("p",{},x.shows),el("p",{},x.limits),el("h3",{},"What to check next"),el("ul",{},x.steps.map(s=>el("li",{},s))),
+  el("h3",{},"Where it came from"),el("p",{class:"small"},`${r.source}, row ${r.row}`),el("p",{class:"hash"},"SHA-256 at import: "+r.stored_hash),!same&&el("p",{class:"hash"},"SHA-256 now: "+r.hash_now));p.hidden=false;$("#close").focus()}catch(e){fail(e)}}
+async function poll(){try{status=await api("status")}catch(e){$("#state").textContent="Not connected";return}const j=status.jobs[cur]||{};
+ $("#state").textContent=!status.ai?"AI is off: open the Ollama app":j.state==="indexing"?`Preparing search ${j.done.toLocaleString()} of ${j.total.toLocaleString()}`:j.state==="guard"?"Guard is checking messages":j.state==="failed"?"Search by meaning is off, word search works":"AI ready, running on this computer"}
+async function loadAnswers(){if(!asked[cur]){const c=cur;try{asked[c]=await api("answers"+q({case:c}))}catch(e){asked[c]=[]}}}
+async function loadCases(pick){const c=await api("cases");cur=pick||cur||status.sample||c[0]?.id;$("#case").replaceChildren(...c.map(x=>el("option",{value:x.id,selected:x.id===cur},`${x.id} (${x.records.toLocaleString()} records)`)))}
+$("#case").onchange=e=>{cur=e.target.value;source="";page=0;day="";query="";$("#record").hidden=true;poll();draw()};
+$("#new").onclick=()=>{$("#imsg").textContent="";$("#import").showModal()};
+$("#import form").addEventListener("submit",async e=>{if(e.submitter?.value!=="go")return;e.preventDefault();const go=$("#igo");go.disabled=true;$("#imsg").textContent="Importing";
+ try{const files=await Promise.all([...$("#ifiles").files].map(f=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok({name:f.name,data:r.result.split(",")[1]||""});r.onerror=()=>no(Error("Could not read "+f.name));r.readAsDataURL(f)})));
+  const d=await api("import",{case:$("#iname").value,files});$("#import").close();e.target.reset();tab="overview";await loadCases(d.case);await poll();draw()}catch(x){$("#imsg").textContent=x.message}go.disabled=false});
+addEventListener("keydown",e=>{if(e.key==="Escape")$("#record").hidden=true});
+// A link such as #NIST01/ask opens that case and tab.
+(async()=>{await poll();const [c,t]=location.hash.slice(1).split("/");if(t in TABS)tab=t;try{await loadCases(c);if(!$("#case").value||$("#case").value!==cur){cur="";await loadCases()}}catch(e){fail(e);return}await poll();draw();let last="";setInterval(async()=>{await poll();const s=(status.jobs[cur]||{}).state;if(last==="guard"&&s==="ready"&&["overview","safety"].includes(tab))draw();last=s},3000)})();
+</script>
+</body></html>
